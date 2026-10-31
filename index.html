@@ -163,6 +163,8 @@
   .wkrow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;margin-top:8px}
   .wkrow div{border-radius:10px;padding:6px 0;font-size:11px;background:#ece8de;color:var(--mut)}
   .wkrow div b{display:block;font-size:14px}
+  .wkrow small{display:block;font-size:10px;opacity:.85;line-height:1.3}.wkrow small.h{opacity:.7}
+  .wkrange{font-size:12.5px;color:var(--mut);white-space:pre-line;margin-top:6px;line-height:1.7}
   .wkrow .full{background:var(--p);color:#fff}.wkrow .part{background:var(--al);color:#7a5a1a}.wkrow .zero{background:#fbe3e3;color:#9b2c2c}
   .remit{display:flex;align-items:center;gap:8px;border-bottom:1px solid #f0ece3;padding:9px 0;flex-wrap:wrap}
   .remit .t{flex:1;min-width:160px}
@@ -1743,6 +1745,7 @@ function renderWirdV(d){
   var ch = $('chips');
   if (w.ownerName) ch.append(el('span', null, 'المسؤول: ' + w.ownerName));
   ch.append(el('span', null, d.count + ' مشارك'));
+  if (w.start) ch.append(el('span', null, 'من ' + DT.date(w.start.replace(/-/g, '/'))));
   if (w.end) ch.append(el('span', null, 'لحد ' + DT.date(w.end.replace(/-/g, '/'))));
   if (w.status !== 'نشط') ch.append(el('span', null, 'موقوف حاليًا'));
   var p = wPhone(), who = $('wwho'); who.textContent = '';
@@ -1800,8 +1803,11 @@ function renderWirdV(d){
   var info = el('div', 'sp-meta'); info.append(el('span', null, 'الالتزام ' + me.avg7 + '%'), el('span', null, me.streak ? '🔥 ' + me.streak + ' يوم متتالي' : ''));
   W.append(info);
   var wk = el('div', 'wkrow'); var DN = ['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+  if (me.week.length) W.append(el('div', 'wkrange', 'من ' + DT.date(me.week[0].d.replace(/-/g, '/')) + '\nلحد ' + DT.date(me.week[me.week.length - 1].d.replace(/-/g, '/'))));
   me.week.forEach(function(x){ var dd = new Date(x.d + 'T12:00:00'), c = el('div', x.pct == null ? '' : x.pct >= 100 ? 'full' : x.pct > 0 ? 'part' : 'zero');
-    c.append(el('b', null, x.pct == null ? '–' : x.pct + '%'), DN[dd.getDay()]); wk.append(c); });
+    var du = new Date(Date.UTC(dd.getFullYear(), dd.getMonth(), dd.getDate())), hd = HJ.parts(du);
+    c.append(el('b', null, x.pct == null ? '–' : x.pct + '%'), DN[dd.getDay()], el('small', 'g', dd.getDate() + '/' + (dd.getMonth() + 1)), el('small', 'h', (hd.d || '') + '/' + (hd.m || '') + ' هـ'));
+    c.title = DT.date(x.d.replace(/-/g, '/')); wk.append(c); });
   W.append(wk);
   renderWirdRem(w);
 }
