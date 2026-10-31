@@ -322,13 +322,36 @@
   .src{margin-top:10px;font-size:12px;color:var(--mut);border-top:1px dashed var(--line);padding-top:8px;line-height:1.7}
   .sh-x{background:#f1ede3;border:0;border-radius:9px;width:34px;height:34px;font-size:15px;cursor:pointer}
   .rd-msg{text-align:center;padding:40px 10px;color:var(--mut)}
+  .hcal{padding:14px 16px}
+  .hc-top{display:flex;align-items:center;gap:12px}
+  .hc-moon{font-size:34px;line-height:1}
+  .hc-h{font-family:var(--tf);font-size:22px;font-weight:700;color:var(--d)}
+  .hc-g{font-size:13px;color:var(--mut)}
+  .hc-occ{margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--al,#faf0dd);color:var(--d);font-weight:700;font-size:14.5px}
+  .hc-next{margin-top:8px;font-size:14px;color:var(--d);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+  .hc-next .cd{background:var(--l);color:var(--p);border-radius:20px;padding:2px 10px;font-weight:700;font-size:13px}
+  .hc-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .hc-btns button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-family:inherit;font-size:13px;cursor:pointer;color:var(--d)}
+  .hc-list{margin-top:10px;display:none}
+  .hc-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px;border-top:1px dashed var(--line);font-size:14px}
+  .hc-row .nm{font-weight:700;color:var(--d)} .hc-row .dt{font-size:12px;color:var(--mut)} .hc-row .cd{font-size:12.5px;color:var(--p);font-weight:700;white-space:nowrap}
+  .hc-row.now{background:var(--al,#faf0dd);border-radius:10px;padding:8px}
+  .hc-adj{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+  .hc-adj button{min-width:38px}
+  .hc-adj button.on{background:var(--p);color:#fff;border-color:var(--p)}
+  .langg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}
+  .langg button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-family:inherit;font-size:15px;cursor:pointer;color:var(--d)}
+  .langg button.on{border-color:var(--p);background:var(--l);font-weight:700}
+  .hlang{position:absolute;top:10px;inset-inline-end:10px;z-index:2;background:#ffffff26;border:1px solid #ffffff55;color:inherit;border-radius:20px;padding:4px 11px;font-family:inherit;font-size:13px;cursor:pointer}
   .foot{text-align:center;color:var(--mut);font-size:13px;margin-top:10px}
   @media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.juz .lbl{font-size:19px}.hero h1{font-size:30px}}
 </style>
+<script src="i18n.js"></script>
 </head>
 <body>
 <div class="offbar" id="offbar">📴 أنت دلوقتي <b>من غير نت</b> — بتقرأ من النسخة المحفوظة، و"وقفت هنا" هتتسجل لوحدها أول ما النت يرجع</div>
 <div class="hero">
+  <button class="hlang" id="hLang" data-nt>🌐</button>
   <img id="heroLogo" class="logo-ic" src="icons/icon-192.png" alt="" style="display:none">
   <div class="bism">بسم الله الرحمن الرحيم</div>
   <div class="today" id="today"></div>
@@ -405,6 +428,7 @@
 
 <!-- ===== الأقسام ===== -->
 <div class="wrap vw" id="vHome">
+  <div class="card hcal" id="hCal"></div>
   <div class="secg" id="secGrid"></div>
   <div class="card" style="margin-top:14px" id="homeMy"></div>
 </div>
@@ -458,14 +482,14 @@
 <div class="wrap vw" id="vHisn">
   <div class="card" id="hList">
     <input class="search" id="hQ" placeholder="🔍 ابحث: الصباح، النوم، السفر، المطر...">
-    <div class="pins" id="hPins"></div>
-    <div id="hItems"><div class="loading">جاري التحميل...</div></div>
+    <div class="pins" id="hPins" data-nt></div>
+    <div id="hItems" data-nt><div class="loading">جاري التحميل...</div></div>
     <div class="src2">حصن المسلم من أذكار الكتاب والسنة — د. سعيد بن علي بن وهف القحطاني رحمه الله</div>
   </div>
   <div id="hChap" style="display:none">
     <div class="card" style="display:flex;gap:8px;align-items:center">
       <button class="btn" id="hBack" style="background:var(--l);color:var(--d)">→ الأبواب</button>
-      <b id="hTitle" style="flex:1;font-family:var(--tf);font-size:20px;color:var(--d)"></b>
+      <b id="hTitle" data-nt style="flex:1;font-family:var(--tf);font-size:20px;color:var(--d)"></b>
       <button class="btn" id="hMinus" style="background:#f1ede3">أ-</button><button class="btn" id="hPlus" style="background:#f1ede3">أ+</button>
     </div>
     <div id="hBody"></div>
@@ -479,6 +503,11 @@
 
 <!-- ===== المظهر ===== -->
 <div class="wrap vw" id="vLook">
+  <div class="card">
+    <h2>🌐 اللغة</h2>
+    <div class="muted">اختار لغة التطبيق — القرآن الكريم والأذكار والتفسير بيفضلوا بالعربي كما هم.</div>
+    <div class="langg" id="langG" data-nt></div>
+  </div>
   <div class="card">
     <h2>🎨 شكل التطبيق عندك</h2>
     <div class="muted" style="margin-bottom:10px">اختار اللون والخط اللي يريّحك — بيتطبق على كل حاجة عندك أنت بس، حتى لو الختمة ليها لون تاني.</div>
@@ -730,9 +759,10 @@ var $ = function(id){ return document.getElementById(id); };
 // ===== التاريخ: اليوم + ميلادي + هجري (تقويم أم القرى) =====
 var DT = (function(){
   function mk(loc, o){ try { return new Intl.DateTimeFormat(loc, Object.assign({ timeZone: 'UTC' }, o)); } catch(e){ return null; } }
-  var fDay = mk('ar-EG-u-nu-latn', { weekday: 'long' }), fG = mk('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }),
-      fGs = mk('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }), fT = mk('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' }),
-      fH = mk('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+  var LC = window.LOC || 'ar-EG-u-nu-latn', AR_ = (window.LANG || 'ar') === 'ar';
+  var fDay = mk(LC, { weekday: 'long' }), fG = mk(LC, { day: 'numeric', month: 'long', year: 'numeric' }),
+      fGs = mk('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }), fT = mk(LC, { hour: 'numeric', minute: '2-digit' }),
+      fH = mk(window.HLOC || 'ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
   function F(f, d){ try { return f ? f.format(d) : ''; } catch(e){ return ''; } }
   // بيقرأ "2026/10/20 15:25" (أو بصيغة AM/PM القديمة) ويرجّع تاريخ بنفس الساعة اللي في الشيت
   function parse(s){
@@ -742,11 +772,12 @@ var DT = (function(){
     if (m[6]){ var pm = /PM|م/i.test(m[6]); if (pm && h < 12) h += 12; if (!pm && h === 12) h = 0; }
     return { d: new Date(Date.UTC(+m[1], m[2] - 1, +m[3], h, +(m[5] || 0))), t: !!m[4] };
   }
-  function hij(d){ var h = F(fH, d); return h ? h.replace(/\s*هـ$/, '') + ' هـ' : ''; }
+  function hoff(){ try { return +(localStorage.getItem('kh_hoff') || 0) || 0; } catch(e){ return 0; } }
+  function hij(d){ var h = F(fH, new Date(d.getTime() + hoff() * 864e5)); return !h ? '' : AR_ ? h.replace(/\s*هـ$/, '') + ' هـ' : h; }
   return {
-    parse: parse,
+    parse: parse, hij: hij, hoff: hoff, fmt: F, mk: mk,
     full: function(s, noTime){ var p = typeof s === 'object' && s ? { d: s, t: true } : parse(s); if (!p) return s || '';
-      return F(fDay, p.d) + ' ' + F(fG, p.d) + ' م' + (fH ? ' — ' + hij(p.d) : '') + (p.t && !noTime ? ' • ' + F(fT, p.d) : ''); },
+      return F(fDay, p.d) + ' ' + F(fG, p.d) + (AR_ ? ' م' : '') + (fH ? ' — ' + hij(p.d) : '') + (p.t && !noTime ? ' • ' + F(fT, p.d) : ''); },
     date: function(s){ return this.full(s, true); },
     parts: function(s){ var p = parse(s); if (!p) return null;
       return { day: F(fDay, p.d), g: F(fGs, p.d), hij: hij(p.d), time: p.t ? F(fT, p.d) : '' }; },
@@ -1115,7 +1146,7 @@ function applyWaqf(){
 (function(){
   var lg = $('wqLegend');
   Object.keys(WAQF).forEach(function(ch){
-    var w = WAQF[ch], b = el('span', 'w-' + w[0], w[1] + ' ' + w[2]);
+    var w = WAQF[ch], b = el('span', 'w-' + w[0]); b.append(w[1] + ' ', el('span', null, w[2]));
     b.title = w[3]; b.onclick = function(){ showWaqf(ch); };
     lg.append(b);
   });
@@ -1930,6 +1961,89 @@ $('bkIdx').onclick = function(){
 // =====================================================================
 //                     الأقسام (الصفحة الرئيسية)
 // =====================================================================
+// ===== التقويم الهجري والمناسبات الدينية (تقويم أم القرى + تعديل يدوي ±) =====
+var HJ = (function(){
+  var fN = DT.mk('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' });
+  // [شهر, من يوم, لحد يوم, الاسم, أيقونة]
+  var OCC = [
+    [1, 1, 1, 'رأس السنة الهجرية', '🌙'], [1, 10, 10, 'يوم عاشوراء', '🤍'], [3, 12, 12, 'المولد النبوي الشريف', '🕌'],
+    [7, 27, 27, 'ليلة الإسراء والمعراج', '✨'], [8, 15, 15, 'ليلة النصف من شعبان', '🌕'], [9, 1, 1, 'أول رمضان', '🌙'],
+    [9, 21, 30, 'العشر الأواخر من رمضان', '🕯'], [9, 27, 27, 'ليلة 27 رمضان', '✨'], [10, 1, 1, 'عيد الفطر المبارك', '🎉'],
+    [10, 2, 7, 'صيام الست من شوال', '🍃'], [12, 1, 10, 'العشر الأوائل من ذي الحجة', '🕋'], [12, 9, 9, 'يوم عرفة', '⛰'], [12, 10, 10, 'عيد الأضحى المبارك', '🐑']
+  ];
+  function parts(d){ var o = {}; try { fN.formatToParts(new Date(d.getTime() + DT.hoff() * 864e5)).forEach(function(p){ o[p.type] = parseInt(p.value, 10); }); } catch(e){} return { m: o.month, d: o.day, y: o.year }; }
+  function today(){ var n = new Date(); return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); }
+  function scan(){
+    var t0 = today(), res = [], seen = {}, white = null, nowOcc = [];
+    for (var i = 0; i < 390; i++){
+      var dd = new Date(t0.getTime() + i * 864e5), h = parts(dd);
+      if (!h.m) break;
+      OCC.forEach(function(o, k){
+        if (h.m === o[0] && h.d >= o[1] && h.d <= o[2]){
+          if (i === 0) nowOcc.push(o);
+          var key = k + '_' + h.y;
+          if (!seen[key] && (h.d === o[1] || i === 0)){ seen[key] = 1; res.push({ o: o, date: dd, days: i, y: h.y }); }
+        }
+      });
+      if (!white && h.d >= 13 && h.d <= 15) white = { o: [h.m, 13, 15, 'الأيام البيض', '⚪'], date: dd, days: i };
+    }
+    res.sort(function(a, b){ return a.days - b.days; });
+    return { list: res, white: white, now: nowOcc, t0: t0, h: parts(t0) };
+  }
+  return { scan: scan, parts: parts };
+})();
+function cdTxt(n){
+  if (n === 0) return 'اليوم'; if (n === 1) return 'غدًا';
+  var L = window.LANG || 'ar';
+  return ({ ar: 'بعد ' + n + ' يوم', en: 'in ' + n + ' days', fr: 'dans ' + n + ' jours', es: 'en ' + n + ' días', de: 'in ' + n + ' Tagen', tr: n + ' gün sonra', zh: n + ' 天后' })[L];
+}
+function renderHijri(){
+  var B = $('hCal'); if (!B) return; B.innerHTML = '';
+  var S = HJ.scan(), gF = DT.mk(window.LOC || 'ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+      sF = DT.mk(window.LOC || 'ar-EG-u-nu-latn', { weekday: 'short', day: 'numeric', month: 'short' });
+  var top = el('div', 'hc-top'), col = el('div');
+  col.append(el('div', 'hc-h', DT.hij(S.t0)), el('div', 'hc-g', DT.fmt(gF, S.t0)));
+  top.append(el('div', 'hc-moon', '🌙'), col); B.append(top);
+  S.now.forEach(function(o){
+    var b = el('div', 'hc-occ'); b.append(o[4] + ' ', el('span', null, 'النهارده:'), ' ', el('span', null, o[3]));
+    if (/عيد/.test(o[3])){ b.append(' — ', el('span', null, 'كل عام وأنتم بخير')); }
+    B.append(b);
+  });
+  var nx = S.list.filter(function(x){ return x.days > 0; })[0];
+  if (nx){
+    var r = el('div', 'hc-next'); r.append(el('span', null, nx.o[4] + ' '), el('b', null, nx.o[3]), el('span', 'cd', cdTxt(nx.days)), el('span', 'hc-g', DT.fmt(sF, nx.date)));
+    B.append(r);
+  }
+  var btns = el('div', 'hc-btns'), bl = el('button', null, '📅 المناسبات'), list = el('div', 'hc-list');
+  bl.onclick = function(){ list.style.display = list.style.display === 'block' ? 'none' : 'block'; };
+  btns.append(bl); B.append(btns);
+  var all = S.list.slice(); if (S.white) all.push(S.white); all.sort(function(a, b){ return a.days - b.days; });
+  list.append(el('h3', null, 'المناسبات الدينية'));
+  all.forEach(function(x){
+    var row = el('div', 'hc-row' + (x.days === 0 ? ' now' : '')), c = el('div');
+    c.append(el('div', 'nm', x.o[4] + ' ' + x.o[3]), el('div', 'dt', DT.fmt(sF, x.date) + ' — ' + DT.hij(x.date)));
+    row.append(c, el('span', 'cd', cdTxt(x.days))); list.append(row);
+  });
+  if (all.some(function(x){ return x.o[3] === 'ليلة 27 رمضان'; })) list.append(el('div', 'muted', 'تُلتمس ليلة القدر في الليالي الوترية من العشر الأواخر.'));
+  var adj = el('div', 'hc-adj'); adj.append(el('span', null, 'تعديل التاريخ الهجري'));
+  [-1, 0, 1].forEach(function(v){
+    var b = el('button', DT.hoff() === v ? 'on' : '', v > 0 ? '+1' : String(v)); b.setAttribute('data-nt', '');
+    b.onclick = function(){ try { localStorage.setItem('kh_hoff', v); } catch(e){} renderHijri(); try { $('today').textContent = 'اليوم: ' + DT.today(clockOffset); } catch(e){} };
+    adj.append(b);
+  });
+  list.append(adj, el('div', 'muted', 'الحساب بتقويم أم القرى، وممكن يختلف يوم عن رؤية الهلال في بلدك — عدّله من هنا.'));
+  B.append(list);
+}
+function renderLangs(){
+  var G = $('langG'); if (!G) return; G.innerHTML = '';
+  Object.keys(window.LANGS || { ar: 'العربية' }).forEach(function(k){
+    var b = el('button', (window.LANG || 'ar') === k ? 'on' : '', window.LANGS[k]);
+    b.onclick = function(){ if (k !== window.LANG) window.setLang(k); }; G.append(b);
+  });
+}
+$('hLang').onclick = function(){ go('vLook'); };
+$('hLang').textContent = '🌐 ' + ((window.LANGS || {})[window.LANG || 'ar'] || '');
+
 var SECTIONS = [
   ['📖', 'ختمة', 'ختمة جماعية أو فردية', function(){ go('vMain'); }],
   ['📗', 'قراءة', 'المصحف كامل وحر', function(){ openFreeRead(); }],
@@ -1943,6 +2057,7 @@ var SECTIONS = [
 ];
 function openSections(){
   baseLook(); heroSet('الرفيق', 'رفيق الذكر — قرآن وذكر ودعاء في مكان واحد'); $('title').classList.add('brand'); $('heroLogo').style.display = 'inline-block';
+  renderHijri();
   var G = $('secGrid'); G.innerHTML = '';
   SECTIONS.forEach(function(x){ var b = el('button', 'sec'); b.append(el('span', 'ic', x[0]), el('b', null, x[1]), el('small', null, x[2])); b.onclick = x[3]; G.append(b); });
   var M = $('homeMy'), my = lsGet('kh_my', []); M.innerHTML = '';
@@ -2107,6 +2222,7 @@ var BF_ALL = ['Tajawal','Cairo','Almarai','Noto Naskh Arabic','Changa','IBM Plex
 var TH_AR = { emerald:'زمردي', navy:'أزرق ليلي', gold:'ذهبي', purple:'بنفسجي', teal:'فيروزي', maroon:'عنابي', charcoal:'فحمي', rose:'وردي',
   sky:'سماوي فاتح', mint:'نعناعي فاتح', sand:'رملي فاتح', lavender:'لافندر فاتح', blush:'وردي فاتح', pearl:'لؤلؤي فاتح' };
 function openLook(){
+  renderLangs();
   heroSet('🎨 المظهر', 'اختار شكلك المفضل');
   var U = lsGet('kh_look', { on: false, theme: 'emerald', tfont: 'Amiri', bfont: 'Tajawal' });
   $('lkOn').checked = !!U.on;

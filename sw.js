@@ -1,6 +1,6 @@
 // خدمة التشغيل من غير نت — ختمة القرآن
-const VERSION = 'khatma-v4';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
+const VERSION = 'khatma-v5';
+const SHELL = ['./', './index.html', './i18n.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/apple-touch-icon.png', './icons/favicon.png', './hisn.json', './logo.png'];
 const KEEP = [VERSION, 'quran-pages', 'quran-full', 'fonts', 'audio'];
 
