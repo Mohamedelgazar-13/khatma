@@ -1,7 +1,7 @@
 {
-  "name": "ختمة القرآن",
-  "short_name": "ختمة القرآن",
-  "description": "احجز جزءك أو ابدأ ختمتك — المصحف والتفسير والتلاوة، وبيفتح من غير نت",
+  "name": "الرفيق — رفيق الذكر",
+  "short_name": "الرفيق",
+  "description": "رفيق الذكر: ختمة وقراءة وتفسير وحفظ وأذكار وأدعية وورد — وبيفتح من غير نت",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -11,8 +11,23 @@
   "background_color": "#f5f1e8",
   "theme_color": "#133f31",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
