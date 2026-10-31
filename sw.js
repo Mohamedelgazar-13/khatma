@@ -1,5 +1,5 @@
 // خدمة التشغيل من غير نت — ختمة القرآن
-const VERSION = 'khatma-v5';
+const VERSION = 'khatma-v7';
 const SHELL = ['./', './index.html', './i18n.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/apple-touch-icon.png', './icons/favicon.png', './hisn.json', './logo.png'];
 const KEEP = [VERSION, 'quran-pages', 'quran-full', 'fonts', 'audio'];
@@ -42,7 +42,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // صفحات المصحف والتفسير: أي صفحة اتفتحت مرة بتتحفظ وتفتح بعد كده من غير نت
-  if (url.hostname === 'api.alquran.cloud' && url.pathname.indexOf('/v1/page/') === 0) {
+  if (url.hostname === 'api.alquran.cloud' && (url.pathname.indexOf('/v1/page/') === 0 || url.pathname.indexOf('/v1/surah/') === 0)) {
     e.respondWith(caches.open('quran-pages').then(c => c.match(req).then(hit => hit || fetch(req).then(res => {
       if (res.ok) c.put(req, res.clone()); return res;
     }))));
