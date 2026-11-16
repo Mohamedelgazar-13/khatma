@@ -164,6 +164,11 @@
   .wkrow div{border-radius:10px;padding:6px 0;font-size:11px;background:#ece8de;color:var(--mut)}
   .wkrow div b{display:block;font-size:14px}
   .wkrow small{display:block;font-size:10px;opacity:.85;line-height:1.3}.wkrow small.h{opacity:.7}
+  .gcl{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .gci{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid #f0ece3;text-decoration:none;color:var(--d);background:#fff}
+  .gci b{flex:1;font-size:15px}.gci .tm{direction:ltr;font-weight:700;color:var(--p)}
+  .gci .ok{width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .gci.done{background:var(--l)}.gci.done .ok{background:#2e7d32}
   .wkrange{font-size:12.5px;color:var(--mut);white-space:pre-line;margin-top:6px;line-height:1.7}
   .wkrow .full{background:var(--p);color:#fff}.wkrow .part{background:var(--al);color:#7a5a1a}.wkrow .zero{background:#fbe3e3;color:#9b2c2c}
   .remit{display:flex;align-items:center;gap:8px;border-bottom:1px solid #f0ece3;padding:9px 0;flex-wrap:wrap}
@@ -331,6 +336,23 @@
   .src{margin-top:10px;font-size:12px;color:var(--mut);border-top:1px dashed var(--line);padding-top:8px;line-height:1.7}
   .sh-x{background:#f1ede3;border:0;border-radius:9px;width:34px;height:34px;font-size:15px;cursor:pointer}
   .rd-msg{text-align:center;padding:40px 10px;color:var(--mut)}
+  .ts-note{font-size:13px;line-height:1.8;background:#fff8e6;border:1px solid #f0d58a;border-radius:12px;padding:9px 12px;margin-bottom:10px;color:#5c4a12}
+  .ts-text{font-family:'Amiri Quran','Amiri',serif;font-size:26px;line-height:2.3;text-align:justify;direction:rtl;padding:10px 4px}
+  .ts-text .tw{border-radius:6px;padding:0 2px;transition:background .2s,color .2s;cursor:default}
+  .ts-text .tw.cur{border-bottom:3px solid var(--a,#c9a14a)}
+  .ts-text .tw.ok{color:#1b7a3d}
+  .ts-text .tw.bad{color:#c62828;background:#fdecea;cursor:pointer}
+  .ts-text .tw.skip{color:#d35400;background:#fff1e0;text-decoration:underline wavy #d35400;cursor:pointer}
+  .ts-text.hide .tw:not(.ok):not(.bad):not(.skip){color:transparent;background:#eee8d8;border-radius:6px}
+  .ts-text .an{font-size:.75em;color:var(--p)}
+  .ts-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .ts-mic{flex:1;min-width:180px;padding:14px;font-size:17px;border-radius:14px;border:0;background:var(--p);color:#fff;font-family:inherit;font-weight:700;cursor:pointer}
+  .ts-mic.on{background:#c62828;animation:tsp 1.2s infinite}
+  @keyframes tsp{50%{box-shadow:0 0 0 8px #c6282833}}
+  .ts-live{min-height:24px;font-size:14px;color:var(--mut);font-style:italic;direction:rtl}
+  .ts-sum{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+  .ts-sum span{border-radius:20px;padding:4px 12px;font-size:13.5px;font-weight:700}
+  .ts-tip{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14.5px;line-height:1.8}
   .hcal{padding:14px 16px}
   .hc-top{display:flex;align-items:center;gap:12px}
   .hc-moon{font-size:34px;line-height:1}
@@ -462,6 +484,10 @@
 </div>
 
 <!-- ===== الحفظ / التلقين ===== -->
+<div class="wrap vw" id="vTasmee">
+  <div class="card ts" id="tsCard"></div>
+</div>
+
 <div class="wrap vw" id="vHifz">
   <div class="card hz" id="hzCard"></div>
 </div>
@@ -1694,6 +1720,7 @@ $('codeGo').onclick = function(){
 // =====================================================================
 var CUR_VIEW = 'vMain';
 function go(v){
+  if (v !== 'vTasmee' && typeof tsStop === 'function' && TSREC) tsStop();
   CUR_VIEW = v;
   document.querySelectorAll('.vw').forEach(function(x){ x.classList.toggle('on', x.id === v); });
   document.querySelectorAll('#bnav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === v); });
@@ -1853,7 +1880,37 @@ function renderWirdRem(w){
   });
   var b = el('button', 'btn btn-p', '⏰ أضف التذكيرات لمنبّه موبايلي'); b.style.cssText = 'margin-top:12px;width:100%;padding:13px;font-size:16px';
   b.onclick = function(){ downloadIcs(w, remList(w)); };
-  R0.append(b, el('div', 'src2', 'على الآيفون: «إضافة الكل». على أندرويد: افتح الملف بتطبيق التقويم (زي تقويم سامسونج). لو عايز تلغيها بعد كده امسح الأحداث من التقويم.'));
+  if (/Android/i.test(navigator.userAgent)){
+    // أندرويد: أغلب الموبايلات مش بتفتح ملف التقويم، فبنضيف كل تذكير لتقويم جوجل مباشرة
+    var gb = el('button', 'btn btn-p', '📅 أضف التذكيرات لتقويم جوجل'); gb.style.cssText = b.style.cssText;
+    var gl = el('div', 'gcl'); gl.style.display = 'none';
+    gb.onclick = function(){ gcalLinks(w, remList(w), gl); gl.style.display = 'block'; gl.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    b.className = 'btn'; b.style.cssText = 'margin-top:8px;width:100%;padding:10px;font-size:14px;background:var(--l);color:var(--d)';
+    b.textContent = '📄 أو نزّل ملف التقويم (لتقويم سامسونج)';
+    R0.append(gb, gl, b, el('div', 'src2', 'دوس على كل تذكير ← هيفتح تقويم جوجل والتذكير جاهز ← دوس «حفظ». لو عايز تلغيه بعد كده امسحه من التقويم.'));
+  } else R0.append(b, el('div', 'src2', 'على الآيفون: «إضافة الكل». على أندرويد: افتح الملف بتطبيق التقويم (زي تقويم سامسونج). لو عايز تلغيها بعد كده امسح الأحداث من التقويم.'));
+}
+function gcalLinks(w, list, box){
+  box.innerHTML = ''; var d0 = dayStr(0).replace(/-/g, ''), n = 0, tz = 'Africa/Cairo';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch(e){}
+  var until = w.end ? ';UNTIL=' + w.end.replace(/-/g, '') + 'T235959Z' : '';
+  list.forEach(function(x){
+    if (x.off) return;
+    var rr = x.freq === 'weekly' ? 'FREQ=WEEKLY' : x.freq === 'monthly' ? 'FREQ=MONTHLY' : x.freq === 'once' ? '' : 'FREQ=DAILY';
+    x.times.forEach(function(tm){
+      var hm = tm.replace(':', ''), m = +tm.slice(0, 2) * 60 + +tm.slice(3) + 5, e = ('0' + Math.floor(m / 60) % 24).slice(-2) + ('0' + m % 60).slice(-2);
+      var u = 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+        '&text=' + encodeURIComponent((x.kind === 'dhikr' ? '📿 ' : '✅ ') + x.text) +
+        '&dates=' + d0 + 'T' + hm + '00/' + d0 + 'T' + e + '00' + '&ctz=' + encodeURIComponent(tz) +
+        (rr ? '&recur=' + encodeURIComponent('RRULE:' + rr + until) : '') +
+        '&details=' + encodeURIComponent(w.title + '\n' + location.origin + location.pathname + '?w=' + WID);
+      var a = el('a', 'gci'); a.href = u; a.target = '_blank'; a.rel = 'noopener';
+      a.append(el('span', 'ok', '＋'), el('b', null, (x.kind === 'dhikr' ? '📿 ' : '✅ ') + x.text), el('span', 'tm', tm));
+      a.onclick = function(){ setTimeout(function(){ a.classList.add('done'); a.querySelector('.ok').textContent = '✓'; }, 400); };
+      box.append(a); n++;
+    });
+  });
+  if (!n) box.append(el('div', 'muted', 'مفيش تذكيرات شغالة'));
 }
 function icsEsc(s){ return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
 function downloadIcs(w, list){
@@ -2115,6 +2172,135 @@ if ((window.LANG || 'ar') !== 'ar'){
   $('trRow').style.display = 'flex'; $('trNote').style.display = 'block'; $('trOn').checked = trlOn();
   $('trOn').onchange = function(){ try { localStorage.setItem('kh_trl', this.checked ? '1' : '0'); } catch(e){} };
 }
+// ===== التسميع: الموبايل يسمعك ويقارن بنص المصحف (كلمة كلمة) =====
+// بيعرف الكلمة الناقصة أو المختلفة بس — مش بيحكم على التجويد ومخارج الحروف
+var TS = null, TSREC = null;
+function tsNorm(w){
+  return String(w || '').replace(/[ً-ٰٟۖ-ۭـ]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^ء-ي]/g, '');
+}
+function tsSim(a, b){
+  if (a === b) return 1; if (!a || !b) return 0;
+  var m = a.length, n = b.length, d = [], i, j;
+  for (i = 0; i <= m; i++){ d[i] = [i]; } for (j = 1; j <= n; j++) d[0][j] = j;
+  for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return 1 - d[m][n] / Math.max(m, n);
+}
+function tsSame(heard, want){ var s = tsSim(heard, want); return s >= 0.75 || (want.length <= 3 && s >= 0.66); }
+function tsSupported(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+function startTs(n){
+  tsStop(); go('vTasmee'); var C = $('tsCard'); C.innerHTML = ''; C.append(el('div', 'loading', 'جاري التحميل...'));
+  heroSet('🎙 التسميع — سورة ' + SURAS[n - 1], 'اقرأ بصوت واضح، والتطبيق يعلّم على الكلمات');
+  Promise.all([surahData(n, 'quran-simple'), surahData(n, 'quran-simple-clean')]).then(function(r){
+    var strip = function(t, k){ if (k === 0 && n !== 1 && n !== 9){ var w = t.split(' '); if (tsNorm(w[0]) === 'بسم' && w.length > 4) return w.slice(4).join(' '); } return t; };
+    TS = { n: n, ayahs: r[0].map(function(a, k){ var disp = strip(a.text, k).split(/\s+/).filter(Boolean), cl = strip(r[1][k].text, k).split(/\s+/).filter(Boolean);
+      return { num: a.numberInSurah, disp: disp, clean: cl.length === disp.length ? cl : disp }; }), from: 1, to: Math.min(r[0].length, 10), hide: false };
+    tsDraw();
+  }).catch(function(){ C.innerHTML = ''; C.append(el('div', 'rd-msg', 'مقدرناش نحمّل السورة — اتأكد من النت')); });
+}
+function tsDraw(){
+  var t = TS, C = $('tsCard'); C.innerHTML = '';
+  var note = el('div', 'ts-note'); note.append(el('b', null, 'ℹ️ التسميع بيعمل إيه: '), el('span', null, 'بيعرف الكلمة اللي نسيتها أو قلتها مختلفة، وبيلوّنها. مش بيصحح التجويد ولا مخارج الحروف — ودول محتاجين شيخ. محتاج نت، والصوت بيتبعت لخدمة جوجل علشان يتحوّل لكلام.'));
+  C.append(note);
+  if (!tsSupported()){ C.append(el('div', 'rd-msg', 'المتصفح ده مش بيدعم التعرف على الصوت — افتح التطبيق من Google Chrome')); return; }
+  var rng = el('div', 'opts'), f = el('input'), to = el('input'); f.type = to.type = 'number'; f.min = to.min = 1; f.max = to.max = t.ayahs.length; f.value = t.from; to.value = t.to;
+  f.onchange = function(){ t.from = Math.max(1, Math.min(t.ayahs.length, +f.value || 1)); if (t.to < t.from) t.to = t.from; tsDraw(); };
+  to.onchange = function(){ t.to = Math.max(t.from, Math.min(t.ayahs.length, +to.value || t.from)); tsDraw(); };
+  var c1 = el('div'), c2 = el('div'); c1.append(el('label', null, 'من آية'), f); c2.append(el('label', null, 'لحد آية'), to); rng.append(c1, c2); C.append(rng);
+  // الكلمات
+  t.words = []; var box = el('div', 'ts-text' + (t.hide ? ' hide' : ''));
+  for (var k = t.from - 1; k < t.to; k++){
+    var a = t.ayahs[k];
+    a.disp.forEach(function(w, j){ var sp = el('span', 'tw', w); t.words.push({ el: sp, want: tsNorm(a.clean[j]), text: w, ayah: a.num, st: '' }); box.append(sp, ' '); });
+    box.append(el('span', 'an', '﴿' + arNum(a.num) + '﴾'), ' ');
+  }
+  t.p = 0; t.miss = 0; t.box = box; t.words[0] && t.words[0].el.classList.add('cur');
+  var bar = el('div', 'ts-bar'), mic = el('button', 'ts-mic', '🎙 ابدأ القراءة'), hb = el('button', 'btn', t.hide ? '👁 اظهر النص' : '🙈 اخفي النص (من حفظك)');
+  hb.onclick = function(){ t.hide = !t.hide; box.classList.toggle('hide', t.hide); hb.textContent = t.hide ? '👁 اظهر النص' : '🙈 اخفي النص (من حفظك)'; };
+  mic.onclick = function(){ if (TSREC) tsStop(); else tsStart(mic); };
+  bar.append(mic, hb); t.mic = mic;
+  var live = el('div', 'ts-live'); t.live = live;
+  var sum = el('div', 'ts-sum'); t.sum = sum;
+  var tip = el('div'); t.tip = tip;
+  C.append(bar, live, sum, box, tip);
+  var rs = el('button', 'btn', '↺ ابدأ من الأول'); rs.onclick = function(){ tsStop(); tsDraw(); }; rs.style.marginTop = '10px'; C.append(rs);
+  tsSum();
+}
+function tsSum(){
+  var t = TS; if (!t || !t.sum) return; var ok = 0, bad = 0, sk = 0;
+  t.words.forEach(function(w){ if (w.st === 'ok') ok++; else if (w.st === 'bad') bad++; else if (w.st === 'skip') sk++; });
+  t.sum.innerHTML = '';
+  var a = el('span', null, '✓ ' + ok + ' / ' + t.words.length); a.style.cssText = 'background:#e8f5e9;color:#1b7a3d';
+  var b = el('span', null, '✗ مختلفة: ' + bad); b.style.cssText = 'background:#fdecea;color:#c62828';
+  var c = el('span', null, '⤼ ناقصة: ' + sk); c.style.cssText = 'background:#fff1e0;color:#d35400';
+  t.sum.append(a, b, c);
+  if (t.p >= t.words.length && t.words.length){ var d = el('span', null, bad + sk === 0 ? '🌿 ما شاء الله — مفيش أخطاء' : '🌿 خلصت — راجع الكلمات الملوّنة'); d.style.cssText = 'background:var(--l);color:var(--d)'; t.sum.append(d); tsStop(); }
+}
+function tsMark(i, st, heard){
+  var w = TS.words[i]; if (!w) return; w.st = st; w.el.classList.remove('cur', 'ok', 'bad', 'skip'); w.el.classList.add(st);
+  if (st !== 'ok'){ w.heard = heard || ''; w.el.onclick = function(){ tsTip(w); }; }
+}
+function tsTip(w){
+  var T = TS.tip; T.innerHTML = ''; var d = el('div', 'ts-tip');
+  d.append(el('div', null, w.st === 'skip' ? '⤼ الكلمة دي اتنست:' : '✗ الكلمة دي اتسمعت مختلفة:'));
+  var q = el('div', 'ts-text'); q.style.fontSize = '24px'; q.append(el('span', 'tw ok', w.text), ' ', el('span', 'an', '﴿' + arNum(w.ayah) + '﴾')); d.append(q);
+  if (w.heard) d.append(el('div', 'muted', 'اللي اتسمع: «' + w.heard + '»'));
+  var pl = el('button', 'btn btn-p', '▶ اسمع الآية من القارئ'); pl.onclick = function(){ tsPlay(w.ayah); }; d.append(pl);
+  d.append(el('div', 'muted', 'لو انت متأكد إنك قلتها صح، ممكن يكون الصوت مش واضح — جرّب تقرأها تاني أبطأ.'));
+  T.append(d); d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+var TSA = null;
+function tsPlay(ayah){
+  var rc = R.reciter || 'ar.alafasy';
+  fetch('https://api.alquran.cloud/v1/ayah/' + TS.n + ':' + ayah + '/' + rc).then(function(r){ return r.json(); }).then(function(j){
+    if (TSA) TSA.pause(); TSA = new Audio(j.data.audio); TSA.play(); }).catch(function(){ toast('التلاوة محتاجة نت'); });
+}
+function tsFeed(words){
+  var t = TS;
+  words.forEach(function(raw){
+    var h = tsNorm(raw); if (!h || t.p >= t.words.length) return;
+    if (tsSame(h, t.words[t.p].want)){ tsMark(t.p, 'ok'); t.p++; t.miss = 0; t.pend = []; return; }
+    // يمكن الكلمة اتلزقت مع اللي بعدها في السمع (زي "بسم الله" → "بسماللة")
+    if (t.p + 1 < t.words.length && tsSame(h, t.words[t.p].want + t.words[t.p + 1].want)){ tsMark(t.p, 'ok'); tsMark(t.p + 1, 'ok'); t.p += 2; t.miss = 0; t.pend = []; return; }
+    for (var k = 1; k <= 3 && t.p + k < t.words.length; k++){
+      if (tsSame(h, t.words[t.p + k].want)){
+        for (var z = 0; z < k; z++) tsMark(t.p + z, (t.pend && t.pend[z]) ? 'bad' : 'skip', t.pend && t.pend[z]);
+        tsMark(t.p + k, 'ok'); t.p += k + 1; t.miss = 0; t.pend = []; return;
+      }
+    }
+    t.pend = (t.pend || []).concat([raw]); t.miss++;
+    if (t.miss >= 2){ tsMark(t.p, 'bad', t.pend.join(' ')); t.p++; t.miss = 0; t.pend = []; }
+  });
+  if (t.words[t.p]) { t.words.forEach(function(w){ w.el.classList.remove('cur'); }); t.words[t.p].el.classList.add('cur');
+    var r = t.words[t.p].el.getBoundingClientRect(); if (r.top > innerHeight - 120 || r.top < 60) t.words[t.p].el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  tsSum();
+}
+function tsStart(mic){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!navigator.onLine){ toast('التسميع محتاج نت'); return; }
+  var rec = new SR(); rec.lang = 'ar-SA'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+  TSREC = rec; mic.classList.add('on'); mic.textContent = '⏹ وقّف';
+  rec.onresult = function(e){
+    var interim = '';
+    for (var i = e.resultIndex; i < e.results.length; i++){
+      var tx = e.results[i][0].transcript;
+      if (e.results[i].isFinal) tsFeed(tx.split(/\s+/).filter(Boolean)); else interim += tx;
+    }
+    TS.live.textContent = interim ? '🎙 ' + interim : '';
+  };
+  rec.onerror = function(e){
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed'){ toast('اسمح للتطبيق يستخدم المايك من إعدادات المتصفح'); tsStop(); }
+    else if (e.error === 'network'){ toast('التسميع محتاج نت'); tsStop(); }
+  };
+  rec.onend = function(){ if (TSREC === rec){ try { rec.start(); } catch(x){ tsStop(); } } };   // كروم بيقف بعد السكوت — بنكمّل
+  try { rec.start(); } catch(x){ tsStop(); }
+}
+function tsStop(){
+  var r = TSREC; TSREC = null; if (r){ try { r.onend = null; r.stop(); } catch(e){} }
+  if (TS && TS.mic){ TS.mic.classList.remove('on'); TS.mic.textContent = TS.p > 0 && TS.p < TS.words.length ? '🎙 كمّل القراءة' : '🎙 ابدأ القراءة'; }
+  if (TS && TS.live) TS.live.textContent = '';
+}
+
 var SECTIONS = [
   ['📖', 'ختمة', 'ختمة جماعية أو فردية', function(){ go('vMain'); }],
   ['📗', 'قراءة', 'المصحف كامل وحر', function(){ openFreeRead(); }],
@@ -2124,7 +2310,8 @@ var SECTIONS = [
   ['🧠', 'حفظ', 'كرّر الآية واختبر نفسك', function(){ openSurahs('hifz'); }],
   ['🙏', 'أدعية', 'أدعية الكتاب والسنة', function(){ HF = 'dua'; go('vHisn'); }],
   ['🤲', 'أذكار', 'الصباح والمساء والنوم...', function(){ HF = 'adhkar'; go('vHisn'); }],
-  ['📿', 'ورد', 'وردك اليومي مع مجموعتك', function(){ go('vWird'); }]
+  ['📿', 'ورد', 'وردك اليومي مع مجموعتك', function(){ go('vWird'); }],
+  ['🎙', 'تسميع', 'اقرأ والتطبيق يراجع وراك', function(){ openSurahs('tasmee'); }]
 ];
 function openSections(){
   baseLook(); heroSet('الرفيق', 'رفيق الذكر — قرآن وذكر ودعاء في مكان واحد'); $('title').classList.add('brand'); $('heroLogo').style.display = 'inline-block';
@@ -2148,7 +2335,7 @@ function openFreeRead(){
 
 // ===== قائمة السور =====
 var SMODE = 'listen', SM_TITLES = { listen: ['🎧 الاستماع', 'اختار السورة والقارئ — التلاوة متصلة'], tafsir: ['📘 التفسير', TFAR ? 'التفسير الميسر — مجمع الملك فهد' : (window.T || String)('ترجمة المعاني:') + ' ' + TFSRC],
-  hifz: ['🧠 الحفظ', 'اختار السورة والآيات وعدد التكرار'], talqeen: ['🎓 اسمع وردد', 'القارئ يقرأ الآية وتسكت لك علشان ترددها'] };
+  hifz: ['🧠 الحفظ', 'اختار السورة والآيات وعدد التكرار'], tasmee: ['🎙 التسميع', 'اختار السورة واقرأ — التطبيق يسمعك ويعلّم على الكلمة الناقصة أو الغلط'], talqeen: ['🎓 اسمع وردد', 'القارئ يقرأ الآية وتسكت لك علشان ترددها'] };
 function openSurahs(mode){
   SMODE = mode; go('vSurahs'); baseLook(); heroSet(SM_TITLES[mode][0], SM_TITLES[mode][1]);
   var O = $('sOpts'); O.innerHTML = '';
@@ -2165,7 +2352,7 @@ function renderSurahList(){
   SURAS.forEach(function(nm, i){
     if (q && nm.indexOf(q) === -1 && String(i + 1) !== q) return;
     var r = el('div', 'sl'); r.append(el('span', 'n', i + 1), el('span', 'nm', nm), el('small', null, 'آياتها ' + SURA_AYAT[i]));
-    var b = el('button', 'go', SMODE === 'tafsir' ? '📘' : SMODE === 'listen' ? '▶' : '🧠'); r.append(b);
+    var b = el('button', 'go', SMODE === 'tafsir' ? '📘' : SMODE === 'listen' ? '▶' : SMODE === 'tasmee' ? '🎙' : '🧠'); r.append(b);
     r.onclick = function(){ pickSurah(i + 1); }; L.append(r);
   });
 }
@@ -2175,6 +2362,7 @@ function pickSurah(n){
     R.playTarget = true; R.target = n + ':1'; R.tries = 0;
     openReader({ n: 0, solo: true, free: true, label: 'المصحف الشريف', p1: 1, p2: 604, bmPage: SURA_START[n - 1], bmAyah: '' }); return; }
   if (SMODE === 'tafsir'){ openTafsir(n); return; }
+  if (SMODE === 'tasmee'){ startTs(n); return; }
   startHifz(n, SMODE === 'talqeen');
 }
 
@@ -2316,6 +2504,9 @@ renderOffCard();
 flushOutbox();
 if (START_VIEW !== 'vMain') go(START_VIEW);
 else if (!KID){ baseLook(); renderHome(); } else load();
+// فتح قسم مباشرة من لينك (?s=read مثلًا) — بيستخدمه زرار الأقسام في بوابة المسؤول
+(function(){ var k = ['khatma', 'read', 'learn', 'listen', 'tafsir', 'hifz', 'dua', 'adhkar', 'wird', 'tasmee'].indexOf(QS.get('s'));
+  if (k > -1) setTimeout(function(){ try { SECTIONS[k][3](); } catch(e){} }, 50); })();
 if (START_VIEW !== 'vMain' && KID) setTimeout(function(){ if (!data) google.script.run.withSuccessHandler(function(d){ data = d; }).getPublic(KID, curPhone()); }, 1500);
 setInterval(function(){ if (CUR_VIEW === 'vMain' && KID && navigator.onLine && !busy && $('modal').style.display !== 'flex' && $('reader').style.display !== 'flex') load(); }, 25000);
 setInterval(tick, 30000);
