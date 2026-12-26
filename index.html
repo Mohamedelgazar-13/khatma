@@ -360,6 +360,11 @@
   .ts-sum{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
   .ts-sum span{border-radius:20px;padding:4px 12px;font-size:13.5px;font-weight:700}
   .ts-tip{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14.5px;line-height:1.8}
+  .sfbar{position:fixed;left:10px;right:10px;bottom:76px;z-index:60;display:flex;align-items:center;gap:10px;background:var(--d);color:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px #0005;max-width:640px;margin:auto}
+  .sfbar .pp{flex:0 0 46px;height:46px;border-radius:50%;border:0;background:var(--a,#c9a14a);color:#fff;font-size:20px;cursor:pointer}
+  .sfbar .inf{flex:1;min-width:0}.sfbar .inf b{display:block;font-size:15px}.sfbar .inf small{display:block;font-size:12px;opacity:.85;direction:rtl}
+  .sfbar input[type=range]{width:100%;margin:4px 0 0;accent-color:var(--a,#c9a14a)}
+  .sfbar .sm{background:#ffffff22;border:0;color:#fff;border-radius:10px;width:36px;height:36px;font-size:15px;cursor:pointer}
   .rcr h3{margin:0 0 4px;font-size:17px}
   .rcg{margin-top:10px}.rcg>b{display:block;color:var(--d);margin-bottom:4px}
   .rci{display:flex;align-items:center;gap:10px;padding:9px 4px;border-top:1px dashed var(--line)}
@@ -587,6 +592,7 @@
 <div class="reader" id="reader">
   <div class="rd-top">
     <button class="rd-btn" id="rdClose" title="رجوع">✕</button>
+    <button class="rd-btn" id="rdHome" title="الصفحة الرئيسية">🏠</button>
     <div class="ttl" id="rdTitle"></div>
     <button class="rd-btn" id="rdMinus" title="تصغير">أ-</button>
     <button class="rd-btn" id="rdPlus" title="تكبير">أ+</button>
@@ -1532,6 +1538,7 @@ function toastR(t){ var b = $('bmBar'); $('bmTxt').textContent = t; b.style.disp
 
 $('bmX').onclick = function(){ $('bmBar').style.display = 'none'; document.querySelectorAll('.ay.sel').forEach(function(e){ e.classList.remove('sel'); }); };
 $('rdClose').onclick = closeReader;
+$('rdHome').onclick = function(){ closeReader(); go('vHome'); };
 $('rdNext').onclick = function(){ if (R.page < R.part.p2){ R.page++; showPage(false); } };
 $('rdPrev').onclick = function(){ if (R.page > R.part.p1){ R.page--; showPage(false); } };
 // ================= الفهرس: صفحة / جزء / سورة =================
@@ -2349,6 +2356,35 @@ function drawRecs(list){
   });
 }
 
+// ===== قراء بملفات السورة كاملة (من MP3Quran.net) — من غير متابعة آية آية =====
+var SFR = [
+  { id: 'hatem', name: 'حاتم فريد الواعر', urls: function(n){ var z = ('00' + n).slice(-3);
+    return ['https://cdn.mp3quran.net/download/audio/hatem-waer/r1/' + z + '.mp3', 'https://server11.mp3quran.net/download/hatem/' + z + '.mp3']; } }
+];
+var SFA = null;
+function sfFmt(t){ t = Math.floor(t || 0); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+function playSurahFile(n, rid){
+  var rc = SFR.filter(function(r){ return r.id === rid; })[0]; if (!rc) return;
+  if (!navigator.onLine){ toast('التلاوة محتاجة نت'); return; }
+  stopRec();
+  var bar = $('sfBar'); if (!bar){ bar = el('div', 'sfbar'); bar.id = 'sfBar'; document.body.append(bar); }
+  bar.innerHTML = ''; bar.style.display = 'flex';
+  var pb = el('button', 'pp', '⏸'), info = el('div', 'inf'), t = el('b', null, 'سورة ' + SURAS[n - 1]), sub = el('small', null, '🎙 ' + rc.name + ' • جاري التحميل...');
+  var rg = el('input'); rg.type = 'range'; rg.min = 0; rg.max = 1000; rg.value = 0;
+  var nx = el('button', 'sm', '⏭'), x = el('button', 'sm', '✕');
+  info.append(t, sub, rg); bar.append(pb, info, nx, x);
+  if (SFA){ SFA.pause(); } SFA = new Audio(); var urls = rc.urls(n), ui = 0;
+  SFA.src = urls[0]; SFA.play().catch(function(){});
+  SFA.onerror = function(){ ui++; if (urls[ui]){ SFA.src = urls[ui]; SFA.play().catch(function(){}); } else { sub.textContent = '🎙 ' + rc.name + ' • مقدرناش نشغّل السورة — جرّب تاني'; pb.textContent = '▶'; } };
+  SFA.ontimeupdate = function(){ if (SFA.duration){ rg.value = Math.round(SFA.currentTime / SFA.duration * 1000); sub.textContent = '🎙 ' + rc.name + ' • ' + sfFmt(SFA.currentTime) + ' / ' + sfFmt(SFA.duration); } };
+  SFA.onplay = function(){ pb.textContent = '⏸'; }; SFA.onpause = function(){ pb.textContent = '▶'; };
+  SFA.onended = function(){ if (n < 114) playSurahFile(n + 1, rid); else x.onclick(); };   // يكمّل السورة اللي بعدها
+  rg.oninput = function(){ if (SFA.duration) SFA.currentTime = rg.value / 1000 * SFA.duration; };
+  pb.onclick = function(){ if (SFA.paused) SFA.play().catch(function(){}); else SFA.pause(); };
+  nx.onclick = function(){ if (n < 114) playSurahFile(n + 1, rid); };
+  x.onclick = function(){ if (SFA){ SFA.pause(); SFA = null; } bar.style.display = 'none'; };
+}
+
 var SECTIONS = [
   ['📖', 'ختمة', 'ختمة جماعية أو فردية', function(){ go('vMain'); }],
   ['📗', 'قراءة', 'المصحف كامل وحر', function(){ openFreeRead(); }],
@@ -2391,6 +2427,14 @@ function openSurahs(mode){
   SMODE = mode; go('vSurahs'); baseLook(); heroSet(SM_TITLES[mode][0], SM_TITLES[mode][1]);
   if (mode === 'listen') loadRecs(); else { $('recBox').style.display = 'none'; stopRec(); }
   var O = $('sOpts'); O.innerHTML = '';
+  if (mode === 'listen'){
+    // اختيار القارئ: المصحف آية آية (مع المتابعة) أو قراء بملف السورة كاملة
+    var lg = el('div', 'opts'), ls = el('select'); ls.id = 'lsRc';
+    var o0 = el('option', null, '📖 مع المصحف (آية آية) — القارئ من داخل المصحف'); o0.value = ''; ls.append(o0);
+    SFR.forEach(function(r){ var o = el('option', null, '🎙 ' + r.name + ' — السورة كاملة'); o.value = r.id; ls.append(o); });
+    ls.value = lsGet('kh_lrc', '') || ''; ls.onchange = function(){ lsSet('kh_lrc', ls.value); };
+    var lb = el('label', null, 'القارئ'); lg.append(lb, ls); O.append(lg);
+  }
   if (mode === 'hifz' || mode === 'talqeen'){
     var g = el('div', 'opts');
     var rc = el('select'); rc.id = 'hzRc'; RECITERS.forEach(function(r){ var o = el('option', null, '🎙 ' + r[1]); o.value = r[0]; if (r[0] === R.reciter) o.selected = true; rc.append(o); });
@@ -2410,6 +2454,7 @@ function renderSurahList(){
 }
 $('sQ').oninput = renderSurahList;
 function pickSurah(n){
+  if (SMODE === 'listen' && lsGet('kh_lrc', '')){ playSurahFile(n, lsGet('kh_lrc', '')); return; }
   if (SMODE === 'listen'){ if (!data) data = { round: 'free', parts: [] };
     R.playTarget = true; R.target = n + ':1'; R.tries = 0;
     openReader({ n: 0, solo: true, free: true, label: 'المصحف الشريف', p1: 1, p2: 604, bmPage: SURA_START[n - 1], bmAyah: '' }); return; }
