@@ -284,6 +284,23 @@
   .wq-legend span.end{background:#fff;color:var(--p);border:1.5px solid var(--p)}
   .rd-btn.on{background:#fff;color:var(--d)}
   .wq-on .wm, .wq-on .wlast{cursor:pointer}
+  .vs-pop{position:fixed;inset:0;background:#0007;z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+  .vs-box{background:#fff;border-radius:20px;max-width:440px;width:100%;max-height:90%;overflow-y:auto;padding:0 16px 16px;box-shadow:0 10px 30px #0004;animation:up .2s ease-out;text-align:center}
+  .vs-box .nav-hd{padding:14px 0 6px;text-align:right}
+  .vs-mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--p);color:#fff;font-size:40px;cursor:pointer;margin:8px auto 6px;display:block;box-shadow:0 6px 18px #0003}
+  .vs-mic.on{background:#c62828;animation:tsp 1.2s infinite}
+  .vs-hint{font-size:13px;color:var(--mut);line-height:1.8;margin:4px 0}
+  .vs-st{font-size:15px;color:var(--d);font-weight:700;line-height:1.7;margin:8px 0 4px;min-height:24px}
+  .vs-st.bad{color:#9b2c2c}
+  .vs-heard{font-family:var(--tf);font-size:20px;color:var(--ink);min-height:10px;margin:2px 0 8px}
+  .vs-res{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+  .vs-opt{padding:13px;border-radius:12px;border:1.5px solid var(--line);background:var(--l);color:var(--d);font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+  .vs-type{margin-top:6px}.vs-type input{font-size:16px!important;padding:11px;border:1.5px solid var(--line);border-radius:12px;font-family:inherit;text-align:right!important;min-width:0}
+  .vs-home{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font-family:inherit;font-size:16px;color:var(--d);cursor:pointer;text-align:right;box-shadow:0 2px 8px #0000000d}
+  .vs-home .mi{flex:0 0 46px;height:46px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
+  .vs-home b{display:block;font-size:17px}.vs-home small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+  .srow{display:flex;gap:8px}.srow .search{flex:1}
+  .smic{flex:0 0 50px;border-radius:12px;border:0;background:var(--p);color:#fff;font-size:22px;cursor:pointer}
   .wqpop{position:absolute;inset:0;background:#0006;z-index:5;display:none;align-items:center;justify-content:center;padding:16px}
   .wq-box{background:#fff;border-radius:18px;max-width:420px;width:100%;max-height:85%;overflow-y:auto;padding:0 0 14px;box-shadow:0 10px 30px #0004;animation:up .2s ease-out}
   .wq-hd{background:var(--wc);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;border-radius:18px 18px 0 0}
@@ -478,6 +495,12 @@
 <!-- ===== الأقسام ===== -->
 <div class="wrap vw" id="vHome">
   <div class="card hcal" id="hCal"></div>
+  <div class="card appcard" id="instHome" style="margin-bottom:12px">
+    <div style="display:flex;align-items:center;gap:10px"><img src="icons/icon-192.png" alt="" style="width:46px;height:46px;border-radius:12px">
+      <div style="flex:1"><b style="color:var(--d)">ثبّت «الرفيق» على موبايلك</b><div class="muted" id="instHomeTxt" style="font-size:13px">أيقونة جنب تطبيقاتك، ويفتح من غير نت</div></div>
+      <button class="btn btn-r" id="instHomeBtn">ثبّت</button></div>
+  </div>
+  <button class="vs-home" id="vsHome"><span class="mi">🎙</span><span><b>افتح المصحف بصوتك</b><small>قول «سورة الكهف» أو «صفحة ٥٠» أو «جزء عم»</small></span></button>
   <div class="secg" id="secGrid"></div>
   <div class="card" style="margin-top:14px" id="homeMy"></div>
 </div>
@@ -486,7 +509,7 @@
 <div class="wrap vw" id="vSurahs">
   <div class="card" id="recBox" style="display:none"></div>
   <div class="card">
-    <input class="search" id="sQ" placeholder="🔍 ابحث باسم السورة أو رقمها">
+    <div class="srow"><input class="search" id="sQ" placeholder="🔍 ابحث باسم السورة أو رقمها"><button class="smic" id="sVoice" title="ابحث بالصوت">🎙</button></div>
     <div id="sOpts" style="margin-top:10px"></div>
     <div id="sList" style="margin-top:8px"></div>
   </div>
@@ -596,6 +619,7 @@
     <div class="ttl" id="rdTitle"></div>
     <button class="rd-btn" id="rdMinus" title="تصغير">أ-</button>
     <button class="rd-btn" id="rdPlus" title="تكبير">أ+</button>
+    <button class="rd-btn" id="rdVoice" title="ابحث بالصوت: سورة أو صفحة أو جزء">🎙</button>
     <button class="rd-btn" id="rdNav" title="فهرس: صفحة / جزء / سورة">☰</button>
     <button class="rd-btn" id="rdWaqf" title="تلوين علامات الوقف">🎨</button>
     <button class="rd-btn" id="rdGoBm" title="روح للعلامة">🔖</button>
@@ -604,7 +628,7 @@
   <div class="wq-legend" id="wqLegend"></div>
   <div class="wqpop" id="wqPop"><div class="wq-box" id="wqBox"></div></div>
   <div class="wqpop" id="navPop"><div class="wq-box nav-box">
-    <div class="nav-hd"><b>التنقل في المصحف</b><button class="sh-x" id="navX">✕</button></div>
+    <div class="nav-hd"><b>التنقل في المصحف</b><button class="btn" id="navVoice" style="background:var(--l);color:var(--d);margin-left:8px;padding:7px 12px">🎙 بالصوت</button><button class="sh-x" id="navX">✕</button></div>
     <div class="nav-tabs" id="navTabs">
       <button data-t="page" class="on">صفحة</button><button data-t="juz">جزء</button><button data-t="sura">سورة</button>
     </div>
@@ -658,6 +682,16 @@
     <button class="btn nav" id="rdPrev" style="background:var(--l);color:var(--d)">→ السابقة</button>
   </div>
 </div>
+
+<div class="vs-pop" id="vsPop"><div class="vs-box">
+  <div class="nav-hd"><b>🎙 البحث بالصوت في المصحف</b><button class="sh-x" id="vsX">✕</button></div>
+  <div class="vs-hint" id="vsHint"></div>
+  <button class="vs-mic" id="vsMic" title="دوس واتكلم">🎙</button>
+  <div class="vs-st" id="vsSt"></div>
+  <div class="vs-heard" id="vsHeard"></div>
+  <div class="vs-res" id="vsRes"></div>
+  <div class="row2 vs-type"><input id="vsQ" placeholder="أو اكتب: صفحة 50، الكهف، جزء عم"><button class="btn btn-p" id="vsGo">افتح</button></div>
+</div></div>
 
 <div class="modal" id="modal">
   <div class="box">
@@ -1703,17 +1737,23 @@ $('dlBtn').onclick = function(){
 var installEvt = null;
 var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installEvt = e; if (!standalone) $('instCard').style.display = 'block'; });
-if (!standalone && isIOS){
-  $('instCard').style.display = 'block';
-  $('instTxt').textContent = 'على الآيفون: دوس زرار المشاركة ⬆️ تحت في Safari، واختار «إضافة إلى الشاشة الرئيسية».';
-  $('instBtn').style.display = 'none';
+// متصفح جوه تطبيق تاني (فيسبوك / إنستجرام / ...): مايقدرش يثبّت، لازم يفتح في Chrome
+var inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|musical_ly|; wv\)/i.test(navigator.userAgent);
+function instShow(txt, btn){
+  ['instCard', 'instHome'].forEach(function(id){ $(id).style.display = 'block'; });
+  if (txt){ $('instTxt').textContent = txt; $('instHomeTxt').textContent = txt; }
+  $('instBtn').style.display = btn ? '' : 'none'; $('instHomeBtn').style.display = btn ? '' : 'none';
 }
-$('instBtn').onclick = function(){
-  if (!installEvt){ show('من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»', true); return; }
-  installEvt.prompt(); installEvt.userChoice.then(function(){ installEvt = null; $('instCard').style.display = 'none'; });
-};
-window.addEventListener('appinstalled', function(){ $('instCard').style.display = 'none'; });
+function instHide(){ ['instCard', 'instHome'].forEach(function(id){ $(id).style.display = 'none'; }); }
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installEvt = e; if (!standalone) instShow('', true); });
+if (!standalone && isIOS) instShow('على الآيفون: دوس زرار المشاركة ⬆️ تحت في Safari، واختار «إضافة إلى الشاشة الرئيسية».', false);
+else if (!standalone && inApp) instShow('علشان تثبّته: افتح اللينك في Chrome — دوس ⋮ فوق واختار «فتح في Chrome»، وبعدين «ثبّت التطبيق».', false);
+function instGo(){
+  if (!installEvt){ instShow('من قائمة Chrome (⋮ فوق) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»', false); return; }
+  installEvt.prompt(); installEvt.userChoice.then(function(){ installEvt = null; instHide(); });
+}
+$('instBtn').onclick = instGo; $('instHomeBtn').onclick = instGo;
+window.addEventListener('appinstalled', instHide);
 
 // ================= ختماتي (لو التطبيق اتفتح من غير لينك ختمة) =================
 function renderHome(){
@@ -2597,11 +2637,284 @@ function openLook(){
   if (KID && data && data.look) appliedLook = '';
 }
 
+// ================= البحث بالصوت في المصحف =================
+// بيسمع «صفحة ٥٠» أو «سورة الكهف» أو «جزء عم» أو «آية الكرسي» ويفتحها — بيستخدم فهرس المصحف اللي في البرنامج بس
+var VS = (function(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, ctx = 'read', busyOpen = false;
+  function norm(s){
+    return String(s || '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+      .replace(/[۰-۹]/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+      .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '')
+      .replace(/(\d)([^\d\s])/g, '$1 $2').replace(/([^\d\s])(\d)/g, '$1 $2')
+      .replace(/[^\u0621-\u064A0-9a-z ]/gi, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  function noAl(w){ return w.length > 3 && w.indexOf('ال') === 0 ? w.slice(2) : w; }
+
+  // ---- الأرقام بالكلام (مصري وفصحى) ----
+  var NW = {};
+  function add(v, t, list){ list.split(' ').forEach(function(w){ NW[w] = { v: v, t: t }; }); }
+  add(0, 'u', 'صفر'); add(1, 'u', 'واحد واحده احد اول حادي'); add(2, 'u', 'اتنين اثنين اثنان اتنان اثنا اتنا تاني ثاني'); add(3, 'u', 'تلاته ثلاثه تلات ثلاث تالت ثالث');
+  add(4, 'u', 'اربعه اربع رابع'); add(5, 'u', 'خمسه خمس خامس'); add(6, 'u', 'سته ست سادس'); add(7, 'u', 'سبعه سبع سابع');
+  add(8, 'u', 'تمانيه ثمانيه تمان ثمان ثماني تماني تامن ثامن'); add(9, 'u', 'تسعه تسع تاسع'); add(10, 'x', 'عشره عشر عاشر');
+  add(11, 'e', 'حداشر احداشر حداش'); add(12, 'e', 'اتناشر اثناشر اتناش'); add(13, 'e', 'تلتاشر تلاتاشر تلطاشر'); add(14, 'e', 'اربعتاشر اربعطاشر');
+  add(15, 'e', 'خمستاشر خمسطاشر'); add(16, 'e', 'ستاشر سطاشر'); add(17, 'e', 'سبعتاشر سبعطاشر'); add(18, 'e', 'تمنتاشر تمانتاشر طمنطاشر'); add(19, 'e', 'تسعتاشر تسعطاشر');
+  add(20, 't', 'عشرين عشرون'); add(30, 't', 'تلاتين ثلاثين ثلاثون'); add(40, 't', 'اربعين اربعون'); add(50, 't', 'خمسين خمسون');
+  add(60, 't', 'ستين ستون'); add(70, 't', 'سبعين سبعون'); add(80, 't', 'تمانين ثمانين ثمانون'); add(90, 't', 'تسعين تسعون');
+  add(100, 'h', 'ميه مايه مائه مئه ميت مية'); add(200, 'h', 'ميتين مئتين مائتين مايتين مئتان'); add(300, 'h', 'تلتميه تلاتميه ثلاثمائه ثلاثميه ثلثمائه ثلاثمايه');
+  add(400, 'h', 'ربعميه اربعمائه اربعميه ربعمايه'); add(500, 'h', 'خمسميه خمسمائه خمسمايه'); add(600, 'h', 'ستميه ستمائه ستمايه');
+  function numWord(w){
+    if (/^\d+$/.test(w)) return { v: Number(w), t: 'd' };
+    var x = NW[w] || NW[noAl(w)];
+    if (!x && w.length > 2 && w[0] === 'و') x = NW[w.slice(1)] || NW[noAl(w.slice(1))];
+    return x || null;
+  }
+  // بيرجّع أول رقم بيبدأ من الكلمة i: { v, end }
+  function readNum(tk, i){
+    var total = 0, last = null, got = false, j = i;
+    for (; j < tk.length; j++){
+      var w = tk[j];
+      if (w === 'و' && got) continue;
+      var x = numWord(w);
+      if (!x) break;
+      if (x.t === 'd'){ if (got) break; total = x.v; got = true; j++; break; }
+      if (x.t === 'x' && last && last.t === 'u' && last.v < 10){ total += 10; last = x; got = true; continue; }
+      if (x.t === 'h' && x.v === 100 && last && last.t === 'u' && last.v > 1){ total += last.v * 100 - last.v; last = x; got = true; continue; }
+      total += x.v; last = x; got = true;
+    }
+    return got ? { v: total, end: j } : null;
+  }
+
+  // ---- أسماء السور وأشهر أسمائها التانية ----
+  var ALIAS = { 1: ['فاتحه', 'ام الكتاب', 'الحمد'], 3: ['عمران', 'ال عمران'], 9: ['براءه', 'براه'], 17: ['بني اسرائيل', 'اسرا'], 20: ['طاها', 'طا ها'],
+    36: ['ياسين', 'يا سين', 'يسن'], 38: ['صاد'], 40: ['مومن'], 41: ['حم السجده'], 47: ['قتال'], 50: ['قاف'], 55: ['رحمان'], 67: ['تبارك'], 68: ['نون'],
+    76: ['دهر'], 78: ['عم يتسالون', 'عم'], 87: ['سبح', 'سبح اسم ربك'], 94: ['انشراح', 'الم نشرح'], 99: ['زلزال'], 101: ['قارعه'], 109: ['كافرين', 'قل يا ايها الكافرون'],
+    111: ['تبت', 'لهب', 'ابي لهب'], 112: ['توحيد', 'قل هو الله احد'], 113: ['قل اعوذ برب الفلق'], 114: ['قل اعوذ برب الناس'] };
+  var NAMES = [];   // { s, k } — k مكتوب من غير «ال» ومن غير تشكيل
+  function key(t){ return norm(t).split(' ').map(noAl).join(' '); }
+  SURAS.forEach(function(nm, i){
+    var k = key(nm), s = i + 1;
+    NAMES.push({ s: s, k: k });
+    if (/ون$/.test(k)) NAMES.push({ s: s, k: k.replace(/ون$/, 'ين') });
+    (ALIAS[s] || []).forEach(function(g){ NAMES.push({ s: s, k: key(g) }); });
+  });
+  var STOP = 'سوره سور افتح افتحلي افتحي افتحلنا عايز عاوز عايزه عاوزه اقرا روح روحلي وديني ودينا هات هاتلي لي ليا من في علي على يا رقم بتاعت بتاع ابحث دور طلعلي طلع لو سمحت ممكن الي الى لحد عند اللي'.split(' ');
+  function lev(a, b){
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++){ d[i] = [i]; }
+    for (j = 1; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++)
+      d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    return d[m][n];
+  }
+  // بيدوّر على السورة في كلام «ws» (كلمات من غير «ال») — بيرجّع قايمة مرتبة { s, sc } (sc أقل = أقرب)
+  function matchSura(ws){
+    var phrase = ws.join(' '), best = {};
+    function put(s, sc){ if (best[s] == null || sc < best[s]) best[s] = sc; }
+    NAMES.forEach(function(n){
+      var nk = n.k, nw = nk.split(' ').length;
+      if (phrase === nk){ put(n.s, 0); return; }
+      if ((' ' + phrase + ' ').indexOf(' ' + nk + ' ') > -1){ put(n.s, nk.length <= 2 ? 0.15 : 0.05); return; }
+      if (nk.length <= 2) return;   // ق، ص، عم: لازم تكون الكلمة نفسها
+      for (var i = 0; i + nw <= ws.length; i++){
+        var cand = ws.slice(i, i + nw).join(' '), dist = lev(cand, nk);
+        put(n.s, dist / Math.max(nk.length, cand.length));
+      }
+    });
+    return Object.keys(best).map(function(s){ return { s: Number(s), sc: best[s] }; })
+      .filter(function(x){ return x.sc <= 0.45; }).sort(function(a, b){ return a.sc - b.sc; });
+  }
+  var NAMED_AYAH = [ [/كرسي/, 2, 255], [/(امن الرسول|خواتيم البقره|خواتيم سوره البقره|اواخر البقره|اواخر سوره البقره|اخر البقره|اخر سوره البقره)/, 2, 285], [/ايه الدين/, 2, 282] ];
+  var JUZ_NAMED = [ [/^(عم|عما|عمه)$/, 30], [/^تبارك$/, 29], [/^(قد|سمع)$/, 28] ];
+
+  // ---- فهم الجملة ----
+  // بيرجّع { sure: نتيجة واحدة أكيدة } أو { list: اختيارات } أو {} لو مفهمش
+  function parse(text){
+    var t = norm(text); if (!t) return {};
+    var tk = t.split(' '), i, x, w;
+    for (i = 0; i < NAMED_AYAH.length; i++) if (NAMED_AYAH[i][0].test(t)) return { sure: { type: 'ayah', s: NAMED_AYAH[i][1], a: NAMED_AYAH[i][2] } };
+    // الجزء
+    for (i = 0; i < tk.length; i++){
+      w = noAl(tk[i]);
+      if (/^(جزء|جز|جزي|جوز|اجزاء)$/.test(w)){
+        x = readNum(tk, i + 1);
+        if (x && x.v >= 1 && x.v <= 30) return { sure: { type: 'juz', n: x.v } };
+        if (x) return { msg: 'القرآن ٣٠ جزء بس' };
+        if (tk[i + 1]) for (var j = 0; j < JUZ_NAMED.length; j++) if (JUZ_NAMED[j][0].test(tk[i + 1])) return { sure: { type: 'juz', n: JUZ_NAMED[j][1] } };
+      }
+    }
+    // الصفحة
+    for (i = 0; i < tk.length; i++){
+      w = noAl(tk[i]);
+      if (/^(صفحه|صفحات|صفحا|صفحت|ص|بيج|page)$/.test(w)){
+        x = readNum(tk, i + 1);
+        if (x && x.v >= 1 && x.v <= 604) return { sure: { type: 'page', p: x.v } };
+        if (x) return { msg: 'المصحف فيه ٦٠٤ صفحة بس' };
+      }
+    }
+    // رقم الآية (لو قال «آية ...»)
+    var ayah = null, rest = [];
+    for (i = 0; i < tk.length; i++){
+      w = noAl(tk[i]);
+      if (/^(ايه|ايات|اية|ايت|ايتين)$/.test(w)){ x = readNum(tk, i + 1); if (x){ ayah = x.v; i = x.end - 1; continue; } }
+      rest.push(tk[i]);
+    }
+    // الكلام من غير الكلمات الزيادة والأرقام
+    var ws = [], nums = [];
+    for (i = 0; i < rest.length; i++){
+      if (STOP.indexOf(rest[i]) > -1 || STOP.indexOf(noAl(rest[i])) > -1) continue;
+      x = readNum(rest, i);
+      if (x){ nums.push(x.v); i = x.end - 1; continue; }
+      ws.push(noAl(rest[i]));
+    }
+    // الأسماء اللي فيها كلمة زي الأرقام («قل هو الله أحد»): بندوّر في الكلام كله الأول
+    var all = rest.filter(function(z){ return STOP.indexOf(z) === -1; }).map(noAl);
+    var m0 = all.length > 1 ? matchSura(all) : [];
+    var m = ws.length ? matchSura(ws) : [];
+    if (m0.length && m0[0].sc <= 0.05 && (!m.length || m[0].sc > 0.05)) m = m0;
+    if (!m.length && ws.length){   // ممكن السورة تكون اسمها رقم (زي «سورة ٥٠»)
+      if (nums.length === 1 && nums[0] >= 1 && nums[0] <= 114 && /سوره|سور/.test(t)) return { sure: { type: 'sura', s: nums[0] } };
+    }
+    if (m.length){
+      var a = ayah || (m !== m0 && nums.length === 1 ? nums[0] : null);
+      function res(s){ return a && a >= 1 && a <= SURA_AYAT[s - 1] ? { type: 'ayah', s: s, a: a } : { type: 'sura', s: s }; }
+      var sure = m[0].sc <= 0.2 && (m.length === 1 || m[1].sc - m[0].sc >= 0.12);
+      if (sure){
+        if (a && a > SURA_AYAT[m[0].s - 1]) return { sure: res(m[0].s), msg: 'سورة ' + SURAS[m[0].s - 1] + ' آياتها ' + arNum(SURA_AYAT[m[0].s - 1]) + ' بس — هفتحلك أولها' };
+        return { sure: res(m[0].s) };
+      }
+      return { list: m.slice(0, 5).map(function(z){ return res(z.s); }) };
+    }
+    if (/سوره|سور/.test(t) && nums.length === 1 && nums[0] >= 1 && nums[0] <= 114) return { sure: { type: 'sura', s: nums[0] } };
+    // رقم لوحده: ممكن صفحة أو سورة أو جزء
+    if (!ws.length && nums.length === 1){
+      var n = nums[0], L = [];
+      if (n >= 1 && n <= 604) L.push({ type: 'page', p: n });
+      if (n >= 1 && n <= 114) L.push({ type: 'sura', s: n });
+      if (n >= 1 && n <= 30) L.push({ type: 'juz', n: n });
+      return L.length ? { list: L } : { msg: 'المصحف فيه ٦٠٤ صفحة بس' };
+    }
+    return {};
+  }
+  function pageOf(r){ return r.type === 'page' ? r.p : r.type === 'juz' ? juzStart(r.n) : SURA_START[r.s - 1]; }
+  function label(r){
+    if (r.type === 'page') return 'صفحة ' + arNum(r.p);
+    if (r.type === 'juz') return 'الجزء ' + arNum(r.n) + ' — من صفحة ' + arNum(juzStart(r.n));
+    if (r.type === 'sura') return 'سورة ' + SURAS[r.s - 1] + ' — صفحة ' + arNum(SURA_START[r.s - 1]);
+    return 'سورة ' + SURAS[r.s - 1] + ' — آية ' + arNum(r.a);
+  }
+  // صفحة الآية: من المصحف المتنزل لو موجود، وإلا من نفس مصدر صفحات المصحف
+  function ayahPage(s, a){
+    var lo = SURA_START[s - 1], hi = suraEnd(s - 1);
+    function scan(mp){ for (var pg = lo; pg <= hi; pg++){ var ay = mp && mp[pg]; if (!ay) continue;
+      for (var k = 0; k < ay.length; k++) if (ay[k].surah.number === s && ay[k].numberInSurah === a) return pg; } return null; }
+    var hit = scan(R.cache); if (hit) return Promise.resolve(hit);
+    var p0 = QF.has('quran-uthmani') ? QF.load('quran-uthmani').then(scan).catch(function(){ return null; }) : Promise.resolve(null);
+    return p0.then(function(pg){
+      if (pg) return pg;
+      return fetch('https://api.alquran.cloud/v1/ayah/' + s + ':' + a).then(function(r){ return r.json(); })
+        .then(function(j){ return j && j.data && j.data.page ? j.data.page : null; });
+    }).catch(function(){ return null; });
+  }
+  function openAt(p, key){
+    var open = $('reader').style.display === 'flex';
+    if (open && R.part && p >= R.part.p1 && p <= R.part.p2){ goPage(p, key); return; }
+    if (open) closeReader();
+    if (!data) data = { round: 'free', parts: [] };
+    R.target = key || null; R.tries = 0;
+    openReader({ n: 0, solo: true, free: true, label: 'المصحف الشريف', p1: 1, p2: 604, bmPage: p, bmAyah: '' });
+  }
+  function openRes(r){
+    if (busyOpen) return;
+    if (ctx === 'surahs' && (r.type === 'sura' || r.type === 'ayah')){ close(); pickSurah(r.s); return; }
+    if (r.type === 'ayah'){
+      busyOpen = true; st('بدوّر على الآية...');
+      ayahPage(r.s, r.a).then(function(pg){
+        busyOpen = false; close();
+        if (pg) openAt(pg, r.s + ':' + r.a);
+        else { openAt(SURA_START[r.s - 1], r.s + ':1'); }
+      });
+      return;
+    }
+    close(); openAt(pageOf(r), r.type === 'sura' ? r.s + ':1' : null);
+  }
+  // ---- الواجهة ----
+  function st(t, bad){ var e = $('vsSt'); e.textContent = t; e.className = 'vs-st' + (bad ? ' bad' : ''); }
+  function showResult(out, heard){
+    var B = $('vsRes'); B.innerHTML = '';
+    if (out.sure){
+      st((out.msg ? out.msg + ' • ' : '') + 'بيفتح: ' + label(out.sure));
+      setTimeout(function(){ openRes(out.sure); }, out.msg ? 1400 : 650); return true;
+    }
+    if (out.list && out.list.length){
+      st('تقصد إيه؟ اختار:');
+      out.list.forEach(function(r){ var b = el('button', 'vs-opt', label(r)); b.onclick = function(){ openRes(r); }; B.append(b); });
+      return true;
+    }
+    st(out.msg || ('مفهمتش ' + (heard ? '«' + heard + '»' : '') + ' — جرّب تقول «صفحة ٥٠» أو «سورة الكهف» أو «جزء عم»'), true);
+    return false;
+  }
+  function handle(alts){
+    var firstList = null, msg = null;
+    for (var i = 0; i < alts.length; i++){
+      var o = parse(alts[i]);
+      if (o.sure){ $('vsHeard').textContent = '«' + alts[i] + '»'; return showResult(o, alts[i]); }
+      if (o.list && !firstList) firstList = { o: o, t: alts[i] };
+      if (o.msg && !msg) msg = o.msg;
+    }
+    if (firstList){ $('vsHeard').textContent = '«' + firstList.t + '»'; return showResult(firstList.o, firstList.t); }
+    showResult({ msg: msg }, alts[0]);
+  }
+  function stopRec(){ if (rec){ try { rec.abort(); } catch(e){} rec = null; } var m = $('vsMic'); m.classList.remove('on'); m.textContent = '🎙'; }
+  function listen(){
+    if (rec){ stopRec(); return; }
+    if (!SR){ st('المتصفح ده مش بيدعم البحث بالصوت — افتح التطبيق من Chrome، أو اكتب في الخانة تحت', true); return; }
+    if (!navigator.onLine){ st('البحث بالصوت محتاج نت — اكتب في الخانة تحت وهيفتح من غير نت', true); return; }
+    var r = new SR(); rec = r;
+    r.lang = 'ar-EG'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+    var done = false;
+    $('vsRes').innerHTML = ''; $('vsHeard').textContent = '';
+    $('vsMic').classList.add('on'); $('vsMic').textContent = '⏹'; st('بسمعك... قول اسم السورة أو رقم الصفحة أو الجزء');
+    r.onresult = function(e){
+      var res = e.results[e.results.length - 1];
+      $('vsHeard').textContent = '«' + res[0].transcript + '»';
+      if (res.isFinal){ done = true; var alts = []; for (var k = 0; k < res.length; k++) alts.push(res[k].transcript); stopRec(); handle(alts); }
+    };
+    r.onerror = function(e){
+      done = true; stopRec();
+      var m = { 'not-allowed': 'محتاج تسمح بالمايك: من علامة القفل جنب اللينك ← الأذونات ← الميكروفون ← سماح', 'service-not-allowed': 'محتاج تسمح بالمايك من إعدادات المتصفح',
+        'network': 'البحث بالصوت محتاج نت — اكتب في الخانة تحت', 'no-speech': 'ماسمعتش حاجة — دوس المايك وقول تاني', 'audio-capture': 'مفيش مايك شغال على الجهاز ده' }[e.error];
+      if (e.error !== 'aborted') st(m || 'حصلت مشكلة في السماع — جرّب تاني', true);
+    };
+    r.onend = function(){ if (!done){ stopRec(); st('ماسمعتش حاجة — دوس المايك وقول تاني', true); } };
+    try { r.start(); } catch(e){ stopRec(); st('مقدرتش أشغّل المايك — جرّب تاني', true); }
+  }
+  function open(c){
+    ctx = c || 'read'; busyOpen = false;
+    $('vsQ').value = ''; $('vsRes').innerHTML = ''; $('vsHeard').textContent = '';
+    $('vsHint').textContent = ctx === 'surahs' ? 'قول اسم السورة، زي «الكهف» أو «يس»' : 'قول مثلًا: «صفحة ٥٠» • «سورة الكهف» • «جزء عم» • «آية الكرسي» • «البقرة آية ٢٥٥»';
+    $('vsPop').style.display = 'flex';
+    if (SR) listen(); else st('المتصفح ده مش بيدعم البحث بالصوت — افتح التطبيق من Chrome، أو اكتب في الخانة تحت', true);
+  }
+  function close(){ stopRec(); $('vsPop').style.display = 'none'; }
+  $('vsMic').onclick = listen;
+  $('vsX').onclick = close;
+  $('vsPop').onclick = function(e){ if (e.target === this) close(); };
+  $('vsGo').onclick = function(){ var q = $('vsQ').value.trim(); if (!q) return; stopRec(); $('vsHeard').textContent = ''; handle([q]); };
+  $('vsQ').onkeydown = function(e){ if (e.key === 'Enter') $('vsGo').click(); };
+  return { open: open, close: close, parse: parse, label: label, supported: !!SR };
+})();
+$('rdVoice').onclick = function(){ VS.open('read'); };
+$('navVoice').onclick = function(){ closeNav(); VS.open('read'); };
+$('vsHome').onclick = function(){ VS.open('read'); };
+$('sVoice').onclick = function(){ VS.open('surahs'); };
+
 renderOffCard();
 flushOutbox();
 if (START_VIEW !== 'vMain') go(START_VIEW);
 else if (!KID){ baseLook(); renderHome(); } else load();
 // فتح قسم مباشرة من لينك (?s=read مثلًا) — بيستخدمه زرار الأقسام في بوابة المسؤول
+if (QS.get('s') === 'voice') setTimeout(function(){ VS.open('read'); }, 80);
 (function(){ var k = ['khatma', 'read', 'learn', 'listen', 'tafsir', 'hifz', 'dua', 'adhkar', 'wird', 'tasmee'].indexOf(QS.get('s'));
   if (k > -1) setTimeout(function(){ try { SECTIONS[k][3](); } catch(e){} }, 50); })();
 if (START_VIEW !== 'vMain' && KID) setTimeout(function(){ if (!data) google.script.run.withSuccessHandler(function(d){ data = d; }).getPublic(KID, curPhone()); }, 1500);
