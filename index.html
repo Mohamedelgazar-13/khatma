@@ -289,6 +289,7 @@
   .vs-box .nav-hd{padding:14px 0 6px;text-align:right}
   .vs-mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--p);color:#fff;font-size:40px;cursor:pointer;margin:8px auto 6px;display:block;box-shadow:0 6px 18px #0003}
   .vs-mic.on{background:#c62828;animation:tsp 1.2s infinite}
+  .vs-flash{outline:3px solid var(--a);outline-offset:3px;border-radius:10px;background:#f7eedb!important;transition:background .3s}
   .vs-hint{font-size:13px;color:var(--mut);line-height:1.8;margin:4px 0}
   .vs-st{font-size:15px;color:var(--d);font-weight:700;line-height:1.7;margin:8px 0 4px;min-height:24px}
   .vs-st.bad{color:#9b2c2c}
@@ -2687,7 +2688,7 @@ var VS = (function(){
 
   // ---- أسماء السور وأشهر أسمائها التانية ----
   var ALIAS = { 1: ['فاتحه', 'ام الكتاب', 'الحمد'], 3: ['عمران', 'ال عمران'], 9: ['براءه', 'براه'], 17: ['بني اسرائيل', 'اسرا'], 20: ['طاها', 'طا ها'],
-    36: ['ياسين', 'يا سين', 'يسن'], 38: ['صاد'], 40: ['مومن'], 41: ['حم السجده'], 47: ['قتال'], 50: ['قاف'], 55: ['رحمان'], 67: ['تبارك'], 68: ['نون'],
+    36: ['ياسين', 'يا سين', 'يسن'], 38: ['صاد'], 40: ['مومن'], 41: ['حم السجده'], 47: ['قتال'], 50: ['قاف'], 55: ['رحمان'], 67: ['تبارك'], 68: ['نون', 'ن'],
     76: ['دهر'], 78: ['عم يتسالون', 'عم'], 87: ['سبح', 'سبح اسم ربك'], 94: ['انشراح', 'الم نشرح'], 99: ['زلزال'], 101: ['قارعه'], 109: ['كافرين', 'قل يا ايها الكافرون'],
     111: ['تبت', 'لهب', 'ابي لهب'], 112: ['توحيد', 'قل هو الله احد'], 113: ['قل اعوذ برب الفلق'], 114: ['قل اعوذ برب الناس'] };
   var NAMES = [];   // { s, k } — k مكتوب من غير «ال» ومن غير تشكيل
@@ -2698,7 +2699,7 @@ var VS = (function(){
     if (/ون$/.test(k)) NAMES.push({ s: s, k: k.replace(/ون$/, 'ين') });
     (ALIAS[s] || []).forEach(function(g){ NAMES.push({ s: s, k: key(g) }); });
   });
-  var STOP = 'سوره سور افتح افتحلي افتحي افتحلنا عايز عاوز عايزه عاوزه اقرا روح روحلي وديني ودينا هات هاتلي لي ليا من في علي على يا رقم بتاعت بتاع ابحث دور طلعلي طلع لو سمحت ممكن الي الى لحد عند اللي'.split(' ');
+  var STOP = 'سوره سور صوره صور افتح افتحلي افتحي افتحلنا عايز عاوز عايزه عاوزه اقرا روح روحلي وديني ودينا هات هاتلي لي ليا من في علي على يا رقم بتاعت بتاع ابحث دور طلعلي طلع لو سمحت ممكن الي الى لحد عند اللي'.split(' ');
   function lev(a, b){
     var m = a.length, n = b.length, d = [], i, j;
     for (i = 0; i <= m; i++){ d[i] = [i]; }
@@ -2709,18 +2710,22 @@ var VS = (function(){
   }
   // بيدوّر على السورة في كلام «ws» (كلمات من غير «ال») — بيرجّع قايمة مرتبة { s, sc } (sc أقل = أقرب)
   function matchSura(ws){
-    var phrase = ws.join(' '), best = {};
+    var phrase = ws.join(' '), best = {}, hits = [];
     function put(s, sc){ if (best[s] == null || sc < best[s]) best[s] = sc; }
     NAMES.forEach(function(n){
       var nk = n.k, nw = nk.split(' ').length;
-      if (phrase === nk){ put(n.s, 0); return; }
-      if ((' ' + phrase + ' ').indexOf(' ' + nk + ' ') > -1){ put(n.s, nk.length <= 2 ? 0.15 : 0.05); return; }
+      if (phrase === nk){ put(n.s, 0); hits.push(n); return; }
+      // الاسم مكتوب كامل جوه الكلام: الاسم الأطول يكسب (حم السجدة قبل السجدة)
+      if ((' ' + phrase + ' ').indexOf(' ' + nk + ' ') > -1){ put(n.s, Math.max(0.005, (nk.length <= 2 ? 0.15 : 0.06) - nk.length * 0.002)); hits.push(n); return; }
       if (nk.length <= 2) return;   // ق، ص، عم: لازم تكون الكلمة نفسها
       for (var i = 0; i + nw <= ws.length; i++){
         var cand = ws.slice(i, i + nw).join(' '), dist = lev(cand, nk);
         put(n.s, dist / Math.max(nk.length, cand.length));
       }
     });
+    // اسم سورة جوه اسم سورة تانية اتقال كامل (السجدة جوه «حم السجدة»): نشيله
+    hits.forEach(function(a){ hits.forEach(function(b){
+      if (a.s !== b.s && b.k.length > a.k.length && (' ' + b.k + ' ').indexOf(' ' + a.k + ' ') > -1 && best[a.s] >= best[b.s]) best[a.s] = 1; }); });
     return Object.keys(best).map(function(s){ return { s: Number(s), sc: best[s] }; })
       .filter(function(x){ return x.sc <= 0.45; }).sort(function(a, b){ return a.sc - b.sc; });
   }
@@ -2731,6 +2736,7 @@ var VS = (function(){
   // بيرجّع { sure: نتيجة واحدة أكيدة } أو { list: اختيارات } أو {} لو مفهمش
   function parse(text){
     var t = norm(text); if (!t) return {};
+    if (/^(سوره|صوره) اقرا$/.test(t)) return { sure: { type: 'sura', s: 96 } };
     var tk = t.split(' '), i, x, w;
     for (i = 0; i < NAMED_AYAH.length; i++) if (NAMED_AYAH[i][0].test(t)) return { sure: { type: 'ayah', s: NAMED_AYAH[i][1], a: NAMED_AYAH[i][2] } };
     // الجزء
@@ -2767,11 +2773,18 @@ var VS = (function(){
       if (x){ nums.push(x.v); i = x.end - 1; continue; }
       ws.push(noAl(rest[i]));
     }
+    // حرف ملزوق قبل اسم السورة («بالكهف»، «والضحى»، «للنحل»)
+    ws = ws.map(function(w){
+      if (w.length > 4 && /^(وال|بال|فال|كال)/.test(w)) return noAl(w.slice(1));
+      if (w.length > 3 && w.indexOf('لل') === 0) return w.slice(2);
+      return w;
+    });
     // الأسماء اللي فيها كلمة زي الأرقام («قل هو الله أحد»): بندوّر في الكلام كله الأول
-    var all = rest.filter(function(z){ return STOP.indexOf(z) === -1; }).map(noAl);
-    var m0 = all.length > 1 ? matchSura(all) : [];
+    // الكلام كله من غير «سورة» بس (علشان «يا سين» و«قل هو الله أحد» يتقروا زي ما اتقالوا)
+    var all = rest.filter(function(z){ return !/^(سوره|سور|صوره|صور)$/.test(z); }).map(noAl);
+    var m0 = all.length ? matchSura(all) : [];
     var m = ws.length ? matchSura(ws) : [];
-    if (m0.length && m0[0].sc <= 0.05 && (!m.length || m[0].sc > 0.05)) m = m0;
+    if (m0.length && m0[0].sc <= 0.06 && (!m.length || m0[0].sc < m[0].sc)) m = m0;
     if (!m.length && ws.length){   // ممكن السورة تكون اسمها رقم (زي «سورة ٥٠»)
       if (nums.length === 1 && nums[0] >= 1 && nums[0] <= 114 && /سوره|سور/.test(t)) return { sure: { type: 'sura', s: nums[0] } };
     }
@@ -2816,13 +2829,25 @@ var VS = (function(){
         .then(function(j){ return j && j.data && j.data.page ? j.data.page : null; });
     }).catch(function(){ return null; });
   }
+  // بعد ما السورة تفتح: نعلّم على اسمها شوية علشان يبان إنها هي (السور القصيرة كذا سورة في الصفحة)
+  function flash(key){
+    if (!key) return; var n = 0;
+    (function look(){
+      var sp = R.spans && R.spans[key];
+      if (!sp){ if (++n < 40) setTimeout(look, 150); return; }
+      var hd = sp.parentNode && sp.parentNode.previousSibling, t = hd && hd.className === 'sura' ? hd : sp;
+      setTimeout(function(){ t.scrollIntoView({ block: 'start', behavior: 'smooth' }); t.classList.add('vs-flash'); sp.classList.add('vs-flash');
+        setTimeout(function(){ t.classList.remove('vs-flash'); sp.classList.remove('vs-flash'); }, 4000); }, 250);
+    })();
+  }
   function openAt(p, key){
     var open = $('reader').style.display === 'flex';
-    if (open && R.part && p >= R.part.p1 && p <= R.part.p2){ goPage(p, key); return; }
+    if (open && R.part && p >= R.part.p1 && p <= R.part.p2){ goPage(p, key); flash(key); return; }
     if (open) closeReader();
     if (!data) data = { round: 'free', parts: [] };
     R.target = key || null; R.tries = 0;
     openReader({ n: 0, solo: true, free: true, label: 'المصحف الشريف', p1: 1, p2: 604, bmPage: p, bmAyah: '' });
+    flash(key);
   }
   function openRes(r){
     if (busyOpen) return;
@@ -2856,7 +2881,10 @@ var VS = (function(){
   }
   function handle(alts){
     var firstList = null, msg = null;
-    for (var i = 0; i < alts.length; i++){
+    // أول نتيجة من المايك هي الأقرب: لو فهمناها (أكيدة أو اختيارات) نمشي بيها، والباقي بس لو مفهمناش الأولى
+    var o0 = parse(alts[0] || '');
+    if (o0.sure || (o0.list && o0.list.length)){ $('vsHeard').textContent = '«' + alts[0] + '»'; return showResult(o0, alts[0]); }
+    for (var i = 1; i < alts.length; i++){
       var o = parse(alts[i]);
       if (o.sure){ $('vsHeard').textContent = '«' + alts[i] + '»'; return showResult(o, alts[i]); }
       if (o.list && !firstList) firstList = { o: o, t: alts[i] };
@@ -2876,9 +2904,11 @@ var VS = (function(){
     $('vsRes').innerHTML = ''; $('vsHeard').textContent = '';
     $('vsMic').classList.add('on'); $('vsMic').textContent = '⏹'; st('بسمعك... قول اسم السورة أو رقم الصفحة أو الجزء');
     r.onresult = function(e){
-      var res = e.results[e.results.length - 1];
-      $('vsHeard').textContent = '«' + res[0].transcript + '»';
-      if (res.isFinal){ done = true; var alts = []; for (var k = 0; k < res.length; k++) alts.push(res[k].transcript); stopRec(); handle(alts); }
+      var res = e.results[e.results.length - 1], whole = '';
+      for (var q = 0; q < e.results.length; q++) whole += e.results[q][0].transcript + ' ';
+      whole = whole.replace(/\s+/g, ' ').trim();
+      $('vsHeard').textContent = '«' + whole + '»';
+      if (res.isFinal){ done = true; var alts = [whole]; for (var k = 1; k < res.length; k++) alts.push(res[k].transcript); stopRec(); handle(alts); }
     };
     r.onerror = function(e){
       done = true; stopRec();
